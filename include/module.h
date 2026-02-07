@@ -1,7 +1,5 @@
-#ifndef MODULE_H
-#define MODULE_H
-
-#include <bomb_protocol.h>
+#pragma once
+#include "bomb_protocol.h"
 
 namespace Module {
 enum class Status { Connecting, Connected, Started, Solved, OTA };
@@ -23,5 +21,3 @@ Status status();
 void update();
 void solve();
 }; // namespace Module
-
-#endif // MODULE_H

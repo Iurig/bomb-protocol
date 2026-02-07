@@ -1,6 +1,4 @@
-#ifndef DEBOUNCER_H
-#define DEBOUNCER_H
-
+#pragma once
 #include <functional>
 
 struct Debouncer {
@@ -12,5 +10,3 @@ private:
   unsigned long _delay;
   unsigned long _last_execution;
 };
-
-#endif // DEBOUNCER_H

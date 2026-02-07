@@ -1,7 +1,5 @@
-#ifndef MAIN_MODULE_H
-#define MAIN_MODULE_H
-
-#include <bomb_protocol.h>
+#pragma once
+#include "bomb_protocol.h"
 
 namespace MainModule {
 const int MAX_MODULES = 15;
@@ -42,5 +40,3 @@ char *timeStr(bool);
 char *timeStrToStart();
 unsigned long timeToNextSecond();
 } // namespace MainModule
-
-#endif

@@ -1,8 +1,6 @@
-#ifndef BOMB_PROTOCOL_H
-#define BOMB_PROTOCOL_H
-
+#pragma once
 #include <Arduino.h>
-#include <WiFi.h>
+#include <Wifi.h>
 #include <esp_now.h>
 #include <functional>
 
@@ -112,5 +110,3 @@ esp_err_t send(BombInfoRequest info, const uint8_t *mac);
 esp_err_t send(SolveAttempt info, const uint8_t *mac);
 esp_err_t send(SolveAttemptAck info, const uint8_t *mac);
 esp_err_t send(MessageType type, ModuleType module_type, const uint8_t *mac);
-
-#endif

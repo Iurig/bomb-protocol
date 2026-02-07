@@ -1,6 +1,4 @@
-#ifndef OTA_H
-#define OTA_H
-
+#pragma once
 #include <Arduino.h>
 
 namespace OTA {
@@ -9,5 +7,3 @@ void update();
 void start(String version, String name);
 bool running();
 }; // namespace OTA
-
-#endif // OTA_H

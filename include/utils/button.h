@@ -1,6 +1,4 @@
-#ifndef BUTTON_H
-#define BUTTON_H
-
+#pragma once
 #include <functional>
 
 enum ButtonState {
@@ -23,5 +21,3 @@ private:
   ButtonState _state;
   unsigned long _last_debounce_time;
 };
-
-#endif // BUTTON_H

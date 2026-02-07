@@ -1,8 +1,6 @@
-#ifndef PUZZLE_MODULE_H
-#define PUZZLE_MODULE_H
-
-#include <bomb_protocol.h>
-#include <module.h>
+#pragma once
+#include "bomb_protocol.h"
+#include "module.h"
 
 namespace PuzzleModule {
 class StatusLight {
@@ -34,5 +32,3 @@ void strike();
 bool setup();
 void update();
 } // namespace PuzzleModule
-
-#endif
