@@ -1,3 +1,4 @@
+#ifdef ARDUINO
 #include <Arduino.h>
 #include <utils/button.h>
 
@@ -5,21 +6,23 @@ const int DEBOUNCE_TIME = 50;
 const int HOLD_TIME = 1000;
 
 void Button::update() {
-  bool pressed = digitalRead(_pin);
-  if (pressed != _last_pressed)
-    _last_debounce_time = millis();
-  if (millis() - _last_debounce_time > DEBOUNCE_TIME) {
+  bool pressed = digitalRead(pin);
+  if (pressed != last_pressed) last_debounce_time = millis();
+  if (millis() - last_debounce_time > DEBOUNCE_TIME) {
     ButtonState nextState = pressed ? Pressed : Released;
-    if (pressed && millis() - _last_debounce_time > HOLD_TIME)
-      nextState = Held;
-    if (nextState != _state) {
-      ButtonState last_state = _state;
-      _state = nextState;
-      if (onStateChange != nullptr)
-        onStateChange(_state, last_state);
+    if (pressed && millis() - last_debounce_time > HOLD_TIME) nextState = Held;
+    if (nextState != state) {
+      ButtonState last_state = state;
+      state = nextState;
+      if (state_change_callback) state_change_callback(state, last_state);
     }
   }
-  _last_pressed = pressed;
+  last_pressed = pressed;
 }
 
-Button::Button(int pin) : _pin(pin) { pinMode(_pin, INPUT); }
+ButtonState Button::get_state() { return state; }
+
+void Button::on_state_change(ButtonStateChangeCallback cb) { state_change_callback = cb; }
+
+Button::Button(int pin) : pin(pin) { pinMode(pin, INPUT); }
+#endif
