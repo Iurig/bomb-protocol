@@ -7,6 +7,10 @@
 #include <map>
 #include <vector>
 
+#ifndef MODULE_NAME
+#define MODULE_NAME "Unknown"
+#endif
+
 const int HEARTBEAT_TIMEOUT_MS = 1000;
 const int SEND_SOLVE_ATTEMPTS_TIMER_MS = 100;
 const int FETCH_BOMB_INFO_TIMER_MS = 100;

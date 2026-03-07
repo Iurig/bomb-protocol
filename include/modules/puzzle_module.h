@@ -3,10 +3,6 @@
 #include <protocol/worker_module_protocol.h>
 #include <utils/status_light.h>
 
-#ifndef MODULE_NAME
-#define MODULE_NAME "Unknown"
-#endif
-
 enum class PuzzleModuleState {
   OTA,
   Discovery,
