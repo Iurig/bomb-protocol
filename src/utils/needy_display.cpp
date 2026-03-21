@@ -13,23 +13,27 @@ constexpr uint8_t digit_to_segments[10] = {
     0b01101111   // 9  ABCDFG
 };
 
+const uint8_t empty = 0b00000000;
+
 #ifdef ARDUINO
 #include <Arduino.h>
 #include <utils/arduino_defaults.h>
 NeedyDisplay::NeedyDisplay(NeedyDisplayPins pins) : NeedyDisplay(pins, default_clock()) {}
 #endif
 
-NeedyDisplay::NeedyDisplay(NeedyDisplayPins pins, IClock& clock) : timer(clock), pins(pins) {}
+NeedyDisplay::NeedyDisplay(NeedyDisplayPins pins, IClock& clock) : is_off(true), pins(pins) {}
 
-void NeedyDisplay::set_timer_seconds(unsigned long seconds) { timer.start(seconds * 1000UL); }
-unsigned long NeedyDisplay::get_timer_milliseconds() { return timer.time_to_next_trigger(); }
-void NeedyDisplay::on_timer_end(TimerEndCallback cb) { timer_end_callback = cb; }
+void NeedyDisplay::set(unsigned long _number) {
+  is_off = false;
+  number = _number;
+}
+void NeedyDisplay::off() { is_off = true; }
 
 void NeedyDisplay::refresh_display() {
-  unsigned long seconds = get_timer_milliseconds() / 1000;
-  int ones = seconds % 10;
-  int tenths = (seconds / 10) % 10;
+  int ones = number % 10;
+  int tenths = (number / 10) % 10;
   uint8_t digit_to_show = show_digit_1 ? digit_to_segments[tenths] : digit_to_segments[ones];
+  if (is_off) digit_to_show = empty;
 #ifdef ARDUINO
   digitalWrite(pins.digit_1, LOW);
   digitalWrite(pins.digit_2, LOW);
@@ -61,6 +65,5 @@ void NeedyDisplay::setup() {
 #endif
 }
 void NeedyDisplay::update() {
-  if (timer_end_callback && timer.check()) timer_end_callback();
   refresh_display();
 }

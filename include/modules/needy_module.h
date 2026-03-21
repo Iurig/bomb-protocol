@@ -3,6 +3,8 @@
 #include <protocol/worker_module_protocol.h>
 #include <utils/needy_display.h>
 
+using TimerEndCallback = std::function<void()>;
+
 enum class NeedyModuleState {
   OTA,
   Discovery,
@@ -18,6 +20,9 @@ class NeedyModule {
 
   NeedyDisplay display;
   IOTA& ota;
+
+  Timer timer;
+  TimerEndCallback timer_end_callback;
 
  public:
 #ifdef ARDUINO
@@ -39,7 +44,7 @@ class NeedyModule {
 
   void with_bomb_info(BombInfoCallback);
 
-  void set_timer_seconds(unsigned long);
-  unsigned long get_timer_milliseconds();
+  void set_time(unsigned long);
+  unsigned long get_time_left();
   void on_timer_end(TimerEndCallback);
 };

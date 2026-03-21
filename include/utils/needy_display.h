@@ -4,8 +4,6 @@
 #include <functional>
 #include <vector>
 
-using TimerEndCallback = std::function<void()>;
-
 struct NeedyDisplayPins {
   int serial, clock, latch;
   int digit_1, digit_2;
@@ -13,13 +11,14 @@ struct NeedyDisplayPins {
 
 class NeedyDisplay {
  private:
-  Timer timer;
-  TimerEndCallback timer_end_callback;
-
   NeedyDisplayPins pins;
+
+  unsigned long number;
 
   bool show_digit_1;
   void refresh_display();
+
+  bool is_off;
 
  public:
 #ifdef ARDUINO
@@ -27,9 +26,8 @@ class NeedyDisplay {
 #endif
   NeedyDisplay(NeedyDisplayPins, IClock&);
 
-  void set_timer_seconds(unsigned long);
-  unsigned long get_timer_milliseconds();
-  void on_timer_end(TimerEndCallback);
+  void set(unsigned long);
+  void off();
 
   void setup();
   void update();

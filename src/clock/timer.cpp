@@ -11,6 +11,8 @@ void Timer::start(unsigned long ms, bool trigger_immediately) {
 
 void Timer::stop() { started = false; }
 
+bool Timer::running() { return started; }
+
 bool Timer::check() {
   if (!started) return false;
   if (clock.millis() < last_successful_check + delay_ms && !should_trigger) return false;

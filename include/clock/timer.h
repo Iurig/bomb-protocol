@@ -13,6 +13,7 @@ class Timer {
   Timer(IClock& clock);
   void start(unsigned long, bool trigger_immediately = false);
   void stop();
+  bool running();
   bool check();
   unsigned long time_to_next_trigger();
 };

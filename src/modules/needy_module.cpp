@@ -1,5 +1,7 @@
 #include <modules/needy_module.h>
 
+const unsigned long SECOND = 1000;
+
 #ifdef ARDUINO
 #include <utils/arduino_defaults.h>
 NeedyModule::NeedyModule(NeedyDisplay display)
@@ -7,7 +9,7 @@ NeedyModule::NeedyModule(NeedyDisplay display)
 #endif
 
 NeedyModule::NeedyModule(ITransport& t, IClock& c, IOTA& ota, NeedyDisplay display)
-    : protocol(WorkerModuleProtocol(t, c, ModuleType::Needy)), ota(ota), display(display) {}
+    : protocol(WorkerModuleProtocol(t, c, ModuleType::Needy)), ota(ota), display(display), timer(c) {}
 
 bool NeedyModule::setup() {
   if (ota.should_start()) {
@@ -20,6 +22,15 @@ bool NeedyModule::setup() {
 void NeedyModule::update() {
   ota.update();
   protocol.tick();
+  if (timer.check()) {
+    timer.stop();
+    if (timer_end_callback) timer_end_callback();
+  }
+  if (!timer.running()) {
+    display.off();
+  } else {
+    display.set((get_time_left() + (SECOND - 1)) / 1000);
+  }
   display.update();
 }
 
@@ -48,6 +59,9 @@ void NeedyModule::on_reset(ResetCallback cb) { protocol.on_reset(cb); }
 
 void NeedyModule::with_bomb_info(BombInfoCallback cb) { protocol.with_bomb_info(cb); }
 
-void NeedyModule::set_timer_seconds(unsigned long seconds) { display.set_timer_seconds(seconds); }
-unsigned long NeedyModule::get_timer_milliseconds() { return display.get_timer_milliseconds(); }
-void NeedyModule::on_timer_end(TimerEndCallback cb) { display.on_timer_end(cb); }
+void NeedyModule::set_time(unsigned long time) { timer.start(time); }
+unsigned long NeedyModule::get_time_left() {
+  if (!timer.running()) return 0;
+  return timer.time_to_next_trigger();
+}
+void NeedyModule::on_timer_end(TimerEndCallback cb) { timer_end_callback = cb; }
