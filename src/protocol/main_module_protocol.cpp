@@ -135,7 +135,7 @@ BombInfo MainModuleProtocol::construct_bomb_info() {
         if (module.solved) info.solved_puzzle_modules++;
         break;
       case ModuleType::Needy:
-        info.total_needy_modules;
+        info.total_needy_modules++;
         break;
     }
   }
