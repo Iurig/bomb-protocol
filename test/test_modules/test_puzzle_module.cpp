@@ -5,6 +5,7 @@
 
 #include <cstdio>
 
+#include "../mocks/ble.h"
 #include "../mocks/clock.h"
 #include "../mocks/ota.h"
 #include "../mocks/transport.h"
@@ -25,7 +26,8 @@ void test_puzzle_modules_states() {
   MacAddress mmac({4, 5, 6, 1, 2, 3});
   MockTransport mt(mmac);
   MockOTA mota;
-  MainModule main(mt, c, mota);
+  MockBLEConfigServer ble;
+  MainModule main(mt, c, mota, ble);
   main.set_duration(10000);
 
   int expected_strikes = 1, strikes = 0;
@@ -69,7 +71,8 @@ void test_puzzle_module_bomb_info_fetch() {
   StatusLight light(0, 0, clock, StatusLightType::CommonAnode);
 
   PuzzleModule puzzle(puzzle_transport, clock, ota, light);
-  MainModule main(main_transport, clock, ota);
+  MockBLEConfigServer ble;
+  MainModule main(main_transport, clock, ota, ble);
 
   uint8_t expected_max_strikes = 2;
 

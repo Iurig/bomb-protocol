@@ -2,11 +2,18 @@
 
 #ifdef ARDUINO
 #include <utils/arduino_defaults.h>
-MainModule::MainModule() : MainModule(default_transport(), default_clock(), default_ota()) {}
+MainModule::MainModule()
+    : MainModule(default_transport(), default_clock(), default_ota(), default_ble_config()) {}
 #endif
 
-MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota)
-    : protocol(MainModuleProtocol(t, c)), strikes(0), max_strikes(3), clock(c), ota(ota), timer(BombTimer(c)) {
+MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota, IBLEConfigServer& ble)
+    : protocol(MainModuleProtocol(t, c)),
+      strikes(0),
+      max_strikes(3),
+      clock(c),
+      ota(ota),
+      ble(ble),
+      timer(BombTimer(c)) {
   protocol.on_strike([&]() {
     strikes = std::min((uint8_t)(strikes + 1), max_strikes);
     if (strikes >= max_strikes)
@@ -23,6 +30,14 @@ MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota)
   protocol.set_manual_code_fetcher([this]() -> uint16_t {
     return manual_code;
   });
+  ble.init(BLEConfigCallbacks{
+      [this]() { return get_duration(); },
+      [this](unsigned long d) { set_duration(d); },
+      [this]() { return get_max_strikes(); },
+      [this](uint8_t m) { set_max_strikes(m); },
+      [this]() { return get_manual_code(); },
+      [this](uint16_t m) { set_manual_code(m); },
+  });
 }
 
 bool MainModule::setup() {
@@ -30,13 +45,17 @@ bool MainModule::setup() {
     ota.start(APP_VERSION, "Main Module");
     return true;
   }
+  ble.set_enabled(true);
   return protocol.init();
 }
 void MainModule::update() {
   ota.update();
   if (ota.is_running()) return;
-  if (get_state() == MainModuleState::Started && !timer.running()) timer.start();
-  if (get_state() == MainModuleState::Stopped && timer.running()) timer.stop();
+  MainModuleState state = get_state();
+  ble.set_enabled(state == MainModuleState::Discovery || state == MainModuleState::Stopped);
+  ble.update();
+  if (state == MainModuleState::Started && !timer.running()) timer.start();
+  if (state == MainModuleState::Stopped && timer.running()) timer.stop();
   if (timer.running() && !timer.has_timer_finished()) {
     timer.update(strikes);
     if (timer.has_timer_finished()) fail();

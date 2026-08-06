@@ -1,4 +1,5 @@
 #pragma once
+#include <ble/interface.h>
 #include <modules/bomb_timer.h>
 #include <ota/interface.h>
 #include <protocol/main_module_protocol.h>
@@ -12,6 +13,7 @@ class MainModule {
 
   BombTimer timer;
   IOTA& ota;
+  IBLEConfigServer& ble;
 
   StrikeCallback strike_callback;
   FailCallback fail_callback;
@@ -24,7 +26,7 @@ class MainModule {
 #ifdef ARDUINO
   MainModule();
 #endif
-  MainModule(ITransport&, IClock&, IOTA&);
+  MainModule(ITransport&, IClock&, IOTA&, IBLEConfigServer&);
 
   bool setup();
   void update();

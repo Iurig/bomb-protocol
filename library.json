@@ -19,6 +19,11 @@
       "owner": "esp32async",
       "name": "ESPAsyncWebServer",
       "version": "^3.6.2"
+    },
+    {
+      "owner": "h2zero",
+      "name": "NimBLE-Arduino",
+      "version": "^2.2.1"
     }
   ],
   "license": "MIT",

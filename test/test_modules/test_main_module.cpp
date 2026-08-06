@@ -4,6 +4,7 @@
 
 #include <cstdio>
 
+#include "../mocks/ble.h"
 #include "../mocks/clock.h"
 #include "../mocks/ota.h"
 #include "../mocks/transport.h"
@@ -14,7 +15,8 @@ void test_main_module_timer_strings() {
   MockTransport t(mac);
   MockClock c;
   MockOTA ota;
-  MainModule a(t, c, ota);
+  MockBLEConfigServer ble;
+  MainModule a(t, c, ota, ble);
 
   a.setup();
 
@@ -59,7 +61,8 @@ void test_main_module_timer_stops_when_solved() {
   MockTransport t(mac);
   MockClock c;
   MockOTA ota;
-  MainModule a(t, c, ota);
+  MockBLEConfigServer ble;
+  MainModule a(t, c, ota, ble);
 
   MacAddress mmac({0, 0, 0, 0, 0, 0});
   MockTransport tm(mmac);
