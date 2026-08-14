@@ -11,7 +11,7 @@ PuzzleModule::PuzzleModule(ITransport& t, IClock& c, IOTA& ota, StatusLight ligh
 
 bool PuzzleModule::setup() {
   if (ota.should_start()) {
-    ota.start(APP_VERSION, MODULE_NAME);
+    ota.start(FIRMWARE_VERSION, MODULE_NAME);
     return true;
   }
   return protocol.init();

@@ -13,7 +13,7 @@ NeedyModule::NeedyModule(ITransport& t, IClock& c, IOTA& ota, NeedyDisplay displ
 
 bool NeedyModule::setup() {
   if (ota.should_start()) {
-    ota.start(APP_VERSION, MODULE_NAME);
+    ota.start(FIRMWARE_VERSION, MODULE_NAME);
     return true;
   }
   display.setup();

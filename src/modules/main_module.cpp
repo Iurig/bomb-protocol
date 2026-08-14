@@ -2,8 +2,7 @@
 
 #ifdef ARDUINO
 #include <utils/arduino_defaults.h>
-MainModule::MainModule()
-    : MainModule(default_transport(), default_clock(), default_ota(), default_ble_config()) {}
+MainModule::MainModule() : MainModule(default_transport(), default_clock(), default_ota(), default_ble_config()) {}
 #endif
 
 MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota, IBLEConfigServer& ble)
@@ -31,19 +30,33 @@ MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota, IBLEConfigServer& bl
     return manual_code;
   });
   ble.init(BLEConfigCallbacks{
-      [this]() { return get_duration(); },
-      [this](unsigned long d) { set_duration(d); },
-      [this]() { return get_max_strikes(); },
-      [this](uint8_t m) { set_max_strikes(m); },
-      [this]() { return get_manual_code(); },
-      [this](uint16_t m) { set_manual_code(m); },
-      [this]() { return get_connected_modules(); },
+      [this]() {
+        return get_duration();
+      },
+      [this](unsigned long d) {
+        set_duration(d);
+      },
+      [this]() {
+        return get_max_strikes();
+      },
+      [this](uint8_t m) {
+        set_max_strikes(m);
+      },
+      [this]() {
+        return get_manual_code();
+      },
+      [this](uint16_t m) {
+        set_manual_code(m);
+      },
+      [this]() {
+        return get_connected_modules();
+      },
   });
 }
 
 bool MainModule::setup() {
   if (ota.should_start()) {
-    ota.start(APP_VERSION, "Main Module");
+    ota.start(FIRMWARE_VERSION, "Main Module");
     return true;
   }
   ble.set_enabled(true);

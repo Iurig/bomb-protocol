@@ -1,32 +1,37 @@
 #pragma once
-#include <functional>
-#include <cstring>
 #include <cstdio>
+#include <cstring>
+#include <functional>
 #include <optional>
-#include "transport/interface.h"
-#include "protocol/messages.h"
 
-#ifndef APP_VERSION
-#define APP_VERSION "Unknown"
+#include "protocol/messages.h"
+#include "transport/interface.h"
+
+#ifndef FIRMWARE_VERSION
+#define FIRMWARE_VERSION "Unknown"
 #endif
 
 using MessageCallback = std::function<void(const Message&, MacAddress)>;
 
 class Dispatcher {
-private:
+ private:
   ITransport& transport;
   void on_data_recv(MacAddress, const uint8_t* data, size_t len);
   std::vector<MessageCallback> callbacks;
-public:
+
+ public:
   Dispatcher(ITransport&);
   bool init();
-  template <typename T> void on(std::function<void(const T&, MacAddress)> cb);
-  template <typename T> bool send(const T&, MacAddress);
-  template <typename T> bool broadcast(const T&);
+  template <typename T>
+  void on(std::function<void(const T&, MacAddress)> cb);
+  template <typename T>
+  bool send(const T&, MacAddress);
+  template <typename T>
+  bool broadcast(const T&);
   bool add_peer(MacAddress);
 };
 
-template<typename T>
+template <typename T>
 Message decodeAs(const uint8_t* data, size_t len) {
   T msg;
   std::memcpy(&msg, data, sizeof(T));
@@ -35,12 +40,9 @@ Message decodeAs(const uint8_t* data, size_t len) {
 
 template <typename T>
 void Dispatcher::on(std::function<void(const T&, MacAddress)> cb) {
-  callbacks.emplace_back(
-    [cb = std::move(cb)](const Message &msg, MacAddress mac) {
-      if (const T *m = std::get_if<T>(&msg))
-        cb(*m, mac);
-    }
-  );
+  callbacks.emplace_back([cb = std::move(cb)](const Message& msg, MacAddress mac) {
+    if (const T* m = std::get_if<T>(&msg)) cb(*m, mac);
+  });
 }
 
 template <typename T>
