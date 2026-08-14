@@ -1,11 +1,11 @@
 {
   "name": "BombProtocol",
-  "version": "0.4.1",
-  "description": "Protocol for communication between KTANE modules",
-  "keywords": "ktane",
+  "version": "0.5.0",
+  "description": "Protocol for communication between bomb modules",
+  "keywords": "bomb",
   "repository": {
     "type": "git",
-    "url": "https://github.com/reinodovo/bomb-protocol.git"
+    "url": "https://github.com/reinodovo-bomb/bomb-protocol.git"
   },
   "authors": [
     {
