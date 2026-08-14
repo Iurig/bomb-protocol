@@ -1,11 +1,14 @@
 #ifdef ARDUINO
 #include <ble/esp_ble_config_server.h>
 
-namespace {
+#include <algorithm>
+#include <vector>
+
 constexpr const char* SERVICE_UUID = "7a2e0f2a-6b3d-4e9a-9c1b-2f9d6a7c5e10";
 constexpr const char* DURATION_CHARACTERISTIC_UUID = "7a2e0f2b-6b3d-4e9a-9c1b-2f9d6a7c5e10";
 constexpr const char* MAX_STRIKES_CHARACTERISTIC_UUID = "7a2e0f2c-6b3d-4e9a-9c1b-2f9d6a7c5e10";
 constexpr const char* MANUAL_CODE_CHARACTERISTIC_UUID = "7a2e0f2d-6b3d-4e9a-9c1b-2f9d6a7c5e10";
+constexpr const char* MODULE_MANIFEST_CHARACTERISTIC_UUID = "7a2e0f2e-6b3d-4e9a-9c1b-2f9d6a7c5e10";
 
 // Values are transferred as raw little-endian bytes matching the underlying C++ type.
 class DurationCallbacks : public NimBLECharacteristicCallbacks {
@@ -58,7 +61,33 @@ class ManualCodeCallbacks : public NimBLECharacteristicCallbacks {
  private:
   BLEConfigCallbacks* callbacks;
 };
-}  // namespace
+
+std::vector<uint8_t> build_module_manifest_bytes(BLEConfigCallbacks* callbacks) {
+  std::vector<ModuleIdentity> modules = callbacks->get_modules ? callbacks->get_modules() : std::vector<ModuleIdentity>{};
+  uint8_t count = static_cast<uint8_t>(std::min<size_t>(modules.size(), 255));
+
+  std::vector<uint8_t> bytes;
+  bytes.reserve(1 + count * sizeof(ModuleIdentity));
+  bytes.push_back(count);
+  for (uint8_t i = 0; i < count; i++) {
+    const uint8_t* entry = reinterpret_cast<const uint8_t*>(&modules[i]);
+    bytes.insert(bytes.end(), entry, entry + sizeof(ModuleIdentity));
+  }
+  return bytes;
+}
+
+class ModuleManifestCallbacks : public NimBLECharacteristicCallbacks {
+ public:
+  explicit ModuleManifestCallbacks(BLEConfigCallbacks* callbacks) : callbacks(callbacks) {}
+
+  void onRead(NimBLECharacteristic* characteristic, NimBLEConnInfo&) override {
+    std::vector<uint8_t> bytes = build_module_manifest_bytes(callbacks);
+    characteristic->setValue(bytes.data(), bytes.size());
+  }
+
+ private:
+  BLEConfigCallbacks* callbacks;
+};
 
 void EspBLEConfigServer::init(BLEConfigCallbacks callbacks) { this->callbacks = callbacks; }
 
@@ -81,6 +110,10 @@ void EspBLEConfigServer::build() {
   manual_code_characteristic = service->createCharacteristic(
       MANUAL_CODE_CHARACTERISTIC_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
   manual_code_characteristic->setCallbacks(new ManualCodeCallbacks(&callbacks));
+
+  module_manifest_characteristic = service->createCharacteristic(
+      MODULE_MANIFEST_CHARACTERISTIC_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
+  module_manifest_characteristic->setCallbacks(new ModuleManifestCallbacks(&callbacks));
 
   server->start();
 
@@ -108,8 +141,19 @@ void EspBLEConfigServer::set_enabled(bool should_be_enabled) {
 }
 
 void EspBLEConfigServer::update() {
-  if (enabled && built && !NimBLEDevice::getAdvertising()->isAdvertising()) {
+  if (!built) return;
+
+  if (enabled && !NimBLEDevice::getAdvertising()->isAdvertising()) {
     NimBLEDevice::startAdvertising();
+  }
+
+  if (enabled) {
+    std::vector<uint8_t> bytes = build_module_manifest_bytes(&callbacks);
+    if (bytes != last_module_manifest_bytes) {
+      last_module_manifest_bytes = bytes;
+      module_manifest_characteristic->setValue(bytes.data(), bytes.size());
+      module_manifest_characteristic->notify();
+    }
   }
 }
 #endif  // ARDUINO

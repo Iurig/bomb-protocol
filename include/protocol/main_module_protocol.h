@@ -5,6 +5,7 @@
 #include <transport/interface.h>
 
 #include <map>
+#include <vector>
 
 using StrikeCallback = std::function<void()>;
 using FailCallback = std::function<void()>;
@@ -25,7 +26,7 @@ enum class MainModuleState {
 
 struct WorkerModuleData {
   MacAddress mac;
-  ModuleType type;
+  ModuleIdentity info;
   bool solved;
   unsigned long last_heartbeat_answer;
 };
@@ -67,6 +68,8 @@ class MainModuleProtocol {
   void reset();
 
   unsigned long get_time_to_start();
+
+  std::vector<ModuleIdentity> get_connected_modules();
 
   void on_strike(StrikeCallback);
   void on_fail(FailCallback);

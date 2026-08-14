@@ -26,6 +26,7 @@ bool MainModuleProtocol::init() {
 void MainModuleProtocol::tick() {
   if (heartbeat_timer.check()) {
     dispatcher.broadcast<Heartbeat>(Heartbeat{});
+    remove_timed_out_modules();
   }
   if (start_countdown_timer.check()) {
     state = MainModuleState::Started;
@@ -78,10 +79,11 @@ void MainModuleProtocol::remove_timed_out_modules() {
 void MainModuleProtocol::on_heartbeat_ack_recv(const HeartbeatAck& ack, MacAddress mac) {
   if (state != MainModuleState::Discovery) return;
   if (worker_modules.find(mac) != worker_modules.end()) {
+    worker_modules[mac].info = ack.info;
     worker_modules[mac].last_heartbeat_answer = clock.millis();
     return;
   }
-  worker_modules[mac] = WorkerModuleData{mac, ack.type, false, clock.millis()};
+  worker_modules[mac] = WorkerModuleData{mac, ack.info, false, clock.millis()};
 }
 
 void MainModuleProtocol::on_solve_attempt_recv(const SolveAttempt& sa, MacAddress mac) {
@@ -129,7 +131,7 @@ BombInfo MainModuleProtocol::construct_bomb_info() {
   info = bomb_info_fetcher();
   info.total_puzzle_modules = info.total_needy_modules = info.solved_puzzle_modules = 0;
   for (auto [_, module] : worker_modules) {
-    switch (module.type) {
+    switch (module.info.type) {
       case ModuleType::Puzzle:
         info.total_puzzle_modules++;
         if (module.solved) info.solved_puzzle_modules++;
@@ -143,10 +145,18 @@ BombInfo MainModuleProtocol::construct_bomb_info() {
 }
 
 bool MainModuleProtocol::is_solved() {
-  for (auto [_, info] : worker_modules) {
-    if (info.type == ModuleType::Puzzle && !info.solved) return false;
+  for (auto [_, worker] : worker_modules) {
+    if (worker.info.type == ModuleType::Puzzle && !worker.solved) return false;
   }
   return true;
 }
 
 unsigned long MainModuleProtocol::get_time_to_start() { return start_countdown_timer.time_to_next_trigger(); }
+
+std::vector<ModuleIdentity> MainModuleProtocol::get_connected_modules() {
+  std::vector<ModuleIdentity> modules;
+  for (auto& [_, worker] : worker_modules) {
+    modules.push_back(worker.info);
+  }
+  return modules;
+}

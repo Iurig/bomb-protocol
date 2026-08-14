@@ -1,9 +1,18 @@
 #include <protocol/worker_module_protocol.h>
 
+#include <cstdio>
+
+ManualVersion parse_manual_version(const char* version) {
+  ManualVersion v{0, 0, 0};
+  std::sscanf(version, "%hu.%hu.%hu", &v.major, &v.minor, &v.patch);
+  return v;
+}
+
 WorkerModuleProtocol::WorkerModuleProtocol(ITransport& transport, IClock& c, ModuleType t)
     : clock(c),
       dispatcher(Dispatcher(transport)),
-      type(t),
+      identity(ModuleIdentity{t, MODULE_REPO, parse_manual_version(MANUAL_VERSION),
+                              SuggestedDurations{MODULE_DURATION_EASY_SECONDS, MODULE_DURATION_HARD_SECONDS}}),
       state(WorkerModuleState::Discovery),
       heartbeat_timeout_timer(clock),
       send_solve_attempts_timer(clock),
@@ -97,7 +106,7 @@ void WorkerModuleProtocol::on_heartbeat_recv(const Heartbeat& _, MacAddress mac)
     if (reset_callback) reset_callback();
   }
   if (mac == main_module_mac) {
-    dispatcher.send<HeartbeatAck>(HeartbeatAck{type}, mac);
+    dispatcher.send<HeartbeatAck>(HeartbeatAck{identity}, mac);
     heartbeat_timeout_timer.start(HEARTBEAT_TIMEOUT_MS);
   }
 }

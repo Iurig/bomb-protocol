@@ -44,6 +44,8 @@ class MainModule {
 
   MainModuleState get_state();
 
+  std::vector<ModuleIdentity> get_connected_modules();
+
   void start();
   void stop();
   void reset();

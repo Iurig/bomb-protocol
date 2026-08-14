@@ -50,6 +50,16 @@ void test_heartbeat_on_discovery() {
 
   TEST_ASSERT_EQUAL_INT(expected_heartbeat_count, heartbeat_count);
   TEST_ASSERT_EQUAL_INT(expected_heartbeat_count, heartbeat_ack_count);
+
+  std::vector<ModuleIdentity> modules = a.get_connected_modules();
+  TEST_ASSERT_EQUAL(1, modules.size());
+  TEST_ASSERT_TRUE(ModuleType::Puzzle == modules[0].type);
+  TEST_ASSERT_EQUAL_STRING("unknown", modules[0].repo.data());
+  TEST_ASSERT_EQUAL(0, modules[0].manual_version.major);
+  TEST_ASSERT_EQUAL(0, modules[0].manual_version.minor);
+  TEST_ASSERT_EQUAL(0, modules[0].manual_version.patch);
+  TEST_ASSERT_EQUAL(0, modules[0].suggested_durations.easy_seconds);
+  TEST_ASSERT_EQUAL(0, modules[0].suggested_durations.hard_seconds);
 }
 
 void test_state_lifecycle() {

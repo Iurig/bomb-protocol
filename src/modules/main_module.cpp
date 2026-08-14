@@ -37,6 +37,7 @@ MainModule::MainModule(ITransport& t, IClock& c, IOTA& ota, IBLEConfigServer& bl
       [this](uint8_t m) { set_max_strikes(m); },
       [this]() { return get_manual_code(); },
       [this](uint16_t m) { set_manual_code(m); },
+      [this]() { return get_connected_modules(); },
   });
 }
 
@@ -75,6 +76,8 @@ uint16_t MainModule::get_manual_code() { return manual_code; }
 uint8_t MainModule::get_strikes() { return strikes; }
 
 MainModuleState MainModule::get_state() { return protocol.get_state(); }
+
+std::vector<ModuleIdentity> MainModule::get_connected_modules() { return protocol.get_connected_modules(); }
 
 void MainModule::start() { protocol.start(); }
 void MainModule::stop() { protocol.stop(); }

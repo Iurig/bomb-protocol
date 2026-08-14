@@ -11,6 +11,22 @@
 #define MODULE_NAME "Unknown"
 #endif
 
+#ifndef MODULE_REPO
+#define MODULE_REPO "unknown"
+#endif
+
+#ifndef MANUAL_VERSION
+#define MANUAL_VERSION "0.0.0"
+#endif
+
+#ifndef MODULE_DURATION_EASY_SECONDS
+#define MODULE_DURATION_EASY_SECONDS 0
+#endif
+
+#ifndef MODULE_DURATION_HARD_SECONDS
+#define MODULE_DURATION_HARD_SECONDS 0
+#endif
+
 const int HEARTBEAT_TIMEOUT_MS = 1000;
 const int SEND_SOLVE_ATTEMPTS_TIMER_MS = 100;
 const int FETCH_BOMB_INFO_TIMER_MS = 100;
@@ -33,7 +49,7 @@ class WorkerModuleProtocol {
  private:
   Dispatcher dispatcher;
   IClock& clock;
-  ModuleType type;
+  ModuleIdentity identity;
 
   WorkerModuleState state;
 

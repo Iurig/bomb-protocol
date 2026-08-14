@@ -1,14 +1,32 @@
 #pragma once
+#include <array>
 #include <cstdlib>
 #include <variant>
 
 const int MAC_ADDRESS_SIZE = 18;
+const int MODULE_REPO_MAX_LEN = 64;
 
 enum class ModuleType : uint8_t {
   Main,
   Puzzle,
   Needy,
   Spectator,
+};
+
+struct ManualVersion {
+  uint16_t major, minor, patch;
+};
+
+struct SuggestedDurations {
+  uint16_t easy_seconds;
+  uint16_t hard_seconds;
+};
+
+struct ModuleIdentity {
+  ModuleType type;
+  std::array<char, MODULE_REPO_MAX_LEN> repo;
+  ManualVersion manual_version;
+  SuggestedDurations suggested_durations;
 };
 
 enum class MessageType : uint8_t {
@@ -68,7 +86,7 @@ typedef struct Heartbeat {
 
 typedef struct HeartbeatAck {
   static constexpr MessageType Type = MessageType::HEARTBEAT_ACK;
-  ModuleType type;
+  ModuleIdentity info;
 } HeartbeatAck;
 
 using Message = std::variant<BombInfo, BombInfoRequest, SolveAttempt, SolveAttemptAck, Start, Starting, Stop, Heartbeat,
