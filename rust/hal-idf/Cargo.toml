@@ -1,0 +1,23 @@
+[package]
+name = "hal_idf"
+version = "0.1.0"
+edition = "2021"
+
+# The two pieces that do not fit on bare metal: OTA and the BLE config server.
+# Both are a handful of calls on ESP-IDF and a rewrite-from-TCP-upward without
+# it, so this crate uses Rust std on the esp-idf target.
+
+[dependencies]
+esp-idf-svc = "0.51"
+esp-idf-hal = "0.45"
+esp-idf-sys = "0.36"
+esp32-nimble = "0.11"
+protocol_rs = { path = "../protocol-rs" }
+anyhow = "1"
+log = "0.4"
+
+[build-dependencies]
+embuild = "0.33"
+
+[features]
+default = []
