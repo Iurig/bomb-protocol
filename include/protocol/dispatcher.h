@@ -32,7 +32,10 @@ class Dispatcher {
 };
 
 template <typename T>
-Message decodeAs(const uint8_t* data, size_t len) {
+std::optional<Message> decodeAs(const uint8_t* data, size_t len) {
+  // Without this check a truncated frame memcpy's sizeof(T) bytes regardless of
+  // how many actually arrived, reading past the end of the packet.
+  if (len < sizeof(T)) return std::nullopt;
   T msg;
   std::memcpy(&msg, data, sizeof(T));
   return msg;
