@@ -1,5 +1,6 @@
 #pragma once
 #include <clock/timer.h>
+#include <cstdint>
 
 #include <functional>
 #include <vector>

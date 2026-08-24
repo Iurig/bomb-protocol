@@ -24,7 +24,12 @@ struct BLEConfigCallbacks {
 
 class IBLEConfigServer {
  public:
-  virtual void init(BLEConfigCallbacks callbacks);
-  virtual void set_enabled(bool enabled);
-  virtual void update();
+  // Pure, with a virtual destructor, matching ITransport / IClock / IOTA.
+  // Previously these were declared but never defined and not pure, so the
+  // vtable had no key function and was never emitted -- the native test
+  // build failed to link against it.
+  virtual ~IBLEConfigServer() = default;
+  virtual void init(BLEConfigCallbacks callbacks) = 0;
+  virtual void set_enabled(bool enabled) = 0;
+  virtual void update() = 0;
 };
