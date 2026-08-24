@@ -1,0 +1,14 @@
+[package]
+name = "protocol_rs"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+std = []
+
+[lib]
+crate-type = ["rlib"]
+
+[[bin]]
+name = "wire_probe"
+required-features = ["std"]

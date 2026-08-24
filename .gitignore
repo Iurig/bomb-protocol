@@ -6,4 +6,6 @@
 
 models/
 
-.DS_Store
+.DS_Storerust/wire-probe/*.exe
+rust/wire-probe/*.txt
+rust/interop/*.exe
